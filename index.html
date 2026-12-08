@@ -54,6 +54,8 @@ button{font-family:inherit;cursor:pointer}
 .seg{background:#e9ecf9;border-radius:20px;display:flex;padding:5px;margin-top:16px}
 .seg button{flex:1;border:none;background:transparent;padding:13px;border-radius:16px;font-weight:800;font-size:15px;color:var(--ink)}
 .seg button.active{background:var(--blue);color:#fff}
+#trSeg{flex-wrap:wrap;gap:2px}
+#trSeg button{flex:1 1 auto;white-space:nowrap;font-size:13px;padding:12px 6px}
 .weekBar{display:flex;gap:10px;align-items:center;margin-top:14px}
 .chip{flex:1;background:var(--chip);border-radius:16px;height:52px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;position:relative;overflow:hidden}
 .chip select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
@@ -847,7 +849,7 @@ html[data-theme="dark"] .moreGrid button{background:#1a1f38;box-shadow:0 4px 16p
   </div>
 
   <div id="tab-trinity" class="hidden">
-    <div class="seg" id="trSeg"><button data-t="bg" onclick="trOpen('bg')">📋 Build Guide</button><button data-t="cv" onclick="trOpen('cv')">👤 Characters</button><button data-t="tk" onclick="trOpen('tk')">🎯 Tracker</button></div>
+    <div class="seg" id="trSeg"><button data-t="bg" onclick="trOpen('bg')">📋 Build Guide</button><button data-t="tg" onclick="trOpen('tg')">🎓 Training Guide</button><button data-t="cv" onclick="trOpen('cv')">👤 Characters</button><button data-t="tk" onclick="trOpen('tk')">🎯 Tracker</button></div>
     <div id="trMsg" class="secSub"></div>
     <iframe id="trFrame" class="trFrame" title="Trinity"></iframe>
   </div>
@@ -2440,11 +2442,26 @@ applyTheme();
 var TR_BASES=['','https://kotzemarthie02-code.github.io/Trinity-App/'];   /* eers Trinity-App se webwerf, dan dieselfde gids as index.html */
 var TR_PAGES={   /* moontlike lêername op jou gasheer: eerste wat bestaan word gebruik */
   bg:['Build-Guide.html','build-guide.html','BuildGuide.html','Build_Guide.html','buildguide.html'],
+  tg:['training_guide.html','Training-Guide.html','training-guide.html','TrainingGuide.html','Training_Guide.html','trainingguide.html'],
   cv:['CharacterView.html','characterview.html','Character-View.html','character-view.html','Characterview.html'],
   tk:['genshin-tracker-editable.html','Tracker.html','tracker.html','genshin-tracker.html','Genshin-Tracker.html','GenshinTracker.html']};
 var TR={c:{},k:store.get('pb_tr_k','bg'),loaded:false};
 var TR_CSS='input:not(#charSelect):not(#characterSelect),select:not(#charSelect):not(#characterSelect):not(#elem-filter),textarea{pointer-events:none!important}'
- +'[onclick*="Dashboard.html"],a[href*="Dashboard.html"],#homeBtn,#add-char-dash-btn,#bg-lock-btn,#my-edit-btn,[onclick*="openBackupModal"],[onclick*="openAddModal"],[onclick*="repeaterAdd"],[onclick*="resetCurrentChar"],[onclick*="deleteChar"],.add-row-btn{display:none!important}';
+ +'[onclick*="Dashboard.html"],a[href*="Dashboard.html"],#homeBtn,#add-char-dash-btn,#bg-lock-btn,#my-edit-btn,[onclick*="openBackupModal"],[onclick*="openAddModal"],[onclick*="repeaterAdd"],[onclick*="resetCurrentChar"],[onclick*="deleteChar"],.add-row-btn,.lock-hint,#saveToast{display:none!important}';
+/* Training Guide view-only page: ONLY the list with status (no cards, filters or guide panel) */
+var TR_TG_CSS='.filters{display:none!important}.main-container{padding-top:6px!important}'
+ +'@media (max-width:560px){.list-row{grid-template-columns:46px minmax(0,1fr) auto 22px!important;gap:8px!important;padding:7px 9px 7px 8px!important}'
+ +'.lr-pic{width:46px!important;height:46px!important}.lr-name{font-size:16px!important}.lr-top{gap:8px!important;flex-wrap:wrap;row-gap:0}.lr-lv{font-size:13px!important}'
+ +'.lr-circle{width:38px!important;height:38px!important;font-size:12px!important}.lr-status{gap:6px!important;flex-direction:column;align-items:flex-end}'
+ +'.lr-dots{gap:3px!important}.lr-dot{width:11px!important;height:11px!important}.lr-mark{width:20px!important;height:20px!important;font-size:11px!important}}';
+function trViewTG(){
+  var done=false;
+  setInterval(function(){try{
+    var gw=document.querySelector('.grid-wrapper');
+    if(!gw||typeof window.toggleListView!=='function')return;
+    if(!gw.classList.contains('list-mode')){window.toggleListView();done=true}
+  }catch(e){}},300);
+}
 /* loop binne die bladsy, voor sy eie skrip: blokkeer ALLE skryf na Firebase */
 function trGuard(){
   try{
@@ -2625,17 +2642,18 @@ function trViewCV(){
     var body=ok.filter(function(d){return d.id===cur})[0].html;
     card.innerHTML=tabs+body;
   }
+  setInterval(function(){try{if(document.body)document.body.classList.remove('view-locked')}catch(e){}},100);   /* forms must stay visible for this summary */
   setInterval(function(){try{if(document.getElementById('charSelect')){setup();view()}}catch(e){}},500);
 }
 /* Haal die Firebase-data hier (met index se eie werkende verbinding) en sit dit in localStorage voor die bladsy in die raam laai */
 async function trPrefetch(k){
   var R=window.__pbRT;
   for(var w=0;w<30&&!R;w++){await new Promise(function(r){setTimeout(r,200)});R=window.__pbRT}
-  if(!R)return 'Firebase-databasis het nie gelaai nie (internet?)';
+  if(!R)return 'Firebase database did not load (internet?)';
   var uid=localStorage.getItem('trinity_uid')||'Admin',errs=[];
   function rd(p){
     return Promise.race([R.get(R.ref(R.db,p)).then(function(s){return s.exists()?s.val():null}),
-      new Promise(function(_,rej){setTimeout(function(){rej(new Error('geen antwoord na 10s'))},10000)})])
+      new Promise(function(_,rej){setTimeout(function(){rej(new Error('no answer after 10s'))},10000)})])
       .catch(function(e){errs.push(p+' -> '+(e&&e.message||e));return undefined});
   }
   function ls(key,v){try{localStorage.setItem(key,typeof v==='string'?v:JSON.stringify(v))}catch(e){}}
@@ -2657,24 +2675,24 @@ async function trPrefetch(k){
 async function trOpen(k){
   TR.k=k;store.set('pb_tr_k',k);TR.loaded=true;
   document.querySelectorAll('#trSeg button').forEach(function(b){b.classList.toggle('active',b.dataset.t===k)});
-  $('trMsg').textContent='Laai…';
+  $('trMsg').textContent='Loading…';
   try{
     var s=TR.c[k];
     if(!s){
       var names=TR_PAGES[k],bad=[],base='';
       for(var b=0;b<TR_BASES.length&&!s;b++)for(var i=0;i<names.length&&!s;i++){
         var u=TR_BASES[b]+names[i];
-        try{var r=await fetch(u,{cache:'no-cache'});if(r.ok){var t=await r.text();if(/<html|<!doctype/i.test(t.slice(0,300))&&t.length>5000&&t.indexOf('id="tab-trinity"')<0){s=t;base=TR_BASES[b]}else bad.push(u)}else if(r.status!==404||i<2)bad.push(u+' ('+r.status+')')}catch(e2){bad.push(u+' (fout)');if(TR_BASES[b])break}
+        try{var r=await fetch(u,{cache:'no-cache'});if(r.ok){var t=await r.text();if(/<html|<!doctype/i.test(t.slice(0,300))&&t.length>5000&&t.indexOf('id="tab-trinity"')<0){s=t;base=TR_BASES[b]}else bad.push(u)}else if(r.status!==404||i<2)bad.push(u+' ('+r.status+')')}catch(e2){bad.push(u+' (error)');if(TR_BASES[b])break}
       }
-      if(!s)throw new Error('Geen van hierdie lêers gevind nie: '+bad.join(', '));
+      if(!s)throw new Error('None of these files were found: '+bad.join(', '));
       TR.c[k]={s:s,base:base}}
-    var o=TR.c[k],bs=o.base;s=o.s.replace(/<head[^>]*>/i,function(m){return m+(bs?'<base href="'+bs+'">':'')+'<style>'+TR_CSS+'</style><script>('+trGuard.toString()+')()<\/script>'+(k==='cv'?'<script>('+trViewCV.toString()+')()<\/script>':'')});
-    $('trMsg').textContent='Laai data…';
+    var o=TR.c[k],bs=o.base;s=o.s.replace(/<head[^>]*>/i,function(m){return m+(bs?'<base href="'+bs+'">':'')+'<style>'+TR_CSS+(k==='tg'?TR_TG_CSS:'')+'</style><script>window.__PB_EMBED=1<\/script><script>('+trGuard.toString()+')()<\/script>'+(k==='cv'?'<script>('+trViewCV.toString()+')()<\/script>':'')+(k==='tg'?'<script>('+trViewTG.toString()+')()<\/script>':'')});
+    $('trMsg').textContent='Loading data…';
     var pe='';try{pe=await trPrefetch(k)}catch(e3){pe=String(e3&&e3.message||e3)}
     if(TR.k!==k)return;   /* intussen na 'n ander oortjie gewissel */
     $('trFrame').srcdoc=s;
-    $('trMsg').textContent=pe?'Let op: Firebase het nie data gegee nie ('+pe+'). Kyk of die Realtime Database-reëls lees toelaat.':'';
-  }catch(e){TR.loaded=false;$('trMsg').textContent='Kon nie laai nie. '+e.message+'. Die lêer moet in dieselfde gids as index.html wees; sê vir my sy regte naam.'}
+    $('trMsg').textContent=pe?'Note: Firebase returned no data ('+pe+'). Check that the Realtime Database rules allow reading.':'';
+  }catch(e){TR.loaded=false;$('trMsg').textContent='Could not load. '+e.message+'. The file must be in the same folder as index.html.'}
 }
 function trShow(){if(!TR.loaded)trOpen(TR.k);else document.querySelectorAll('#trSeg button').forEach(function(b){b.classList.toggle('active',b.dataset.t===TR.k)})}
 </script>
