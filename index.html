@@ -766,6 +766,12 @@ html[data-theme="dark"] .moreGrid button{background:#1a1f38;box-shadow:0 4px 16p
 #tab-trinity.cvStyle #trMsg{color:#fff}
 #tab-trinity.cvStyle #trFrame{border:1px solid rgba(255,255,255,.15);border-radius:15px;background:transparent}
 </style>
+<style>
+/* Trinity-knoppies altyd op een lyn */
+#tab-trinity #trSeg{display:flex!important;flex-wrap:nowrap!important;gap:4px}
+#tab-trinity #trSeg button{flex:1 1 0;min-width:0;line-height:1.2;white-space:normal}
+@media (max-width:600px){#tab-trinity #trSeg button{font-size:11px!important;padding:8px 2px!important}}
+</style>
 </head>
 <body>
 
@@ -2464,20 +2470,10 @@ var TR_ZOOM='@media (min-width:900px){html{zoom:.8}}';
 var TR_TG_CSS='#f-owned{display:none!important}#f-rarity,#f-element{pointer-events:auto!important}.main-container{padding-top:6px!important}'
  +'.lr-dots{padding-top:13px!important}.lr-dot{position:relative}.lr-dot::before{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:2px;font-size:10px;font-weight:700;font-style:normal;line-height:1;color:#c9d1e3;letter-spacing:.2px;white-space:nowrap}'
  +'.lr-dot:nth-child(1)::before{content:"C"}.lr-dot:nth-child(2)::before{content:"W"}.lr-dot:nth-child(3)::before{content:"A"}.lr-dot:nth-child(4)::before{content:"T"}.lr-dot:nth-child(5)::before{content:"A"}.lr-dot:nth-child(6)::before{content:"FW"}'
-  +'@media (max-width:560px){.list-row{grid-template-columns:54px minmax(0,1fr) auto 22px!important;gap:8px!important;padding:7px 9px 7px 8px!important}'
- +'.lr-pic{width:54px!important;height:54px!important}.lr-name{font-size:18px!important}.lr-top{gap:8px!important;flex-wrap:wrap;row-gap:0}.lr-lv{font-size:15px!important}'
- +'.lr-circle{width:42px!important;height:42px!important;font-size:13px!important}.lr-status{gap:6px!important;flex-direction:column;align-items:flex-end}'
- +'.lr-dots{gap:4px!important;padding-top:11px!important}.lr-dot::before{font-size:10px!important}.lr-dot{width:13px!important;height:13px!important}.lr-mark{width:20px!important;height:20px!important;font-size:11px!important}}';
-/* Net foon en tablet (raakskerm): groter name, status op sy eie lyn */
-TR_TG_CSS+='@media (pointer:coarse){'
- +'body .list-row{grid-template-columns:68px minmax(0,1fr) 28px!important;gap:10px 12px!important;padding:12px!important}'
- +'body .list-row .lr-pic{width:68px!important;height:68px!important}body .list-row .lr-name{font-size:21px!important;white-space:normal!important}'
- +'body .list-row .lr-lv{font-size:17px!important}body .list-row .lr-el{font-size:15px!important}'
- +'body .list-row>:nth-child(3){grid-column:1/-1!important;grid-row:2!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important}'
- +'body .list-row>:nth-child(4){grid-column:3!important;grid-row:1!important}'
- +'body .list-row .lr-circle{width:48px!important;height:48px!important;font-size:15px!important}'
- +'body .list-row .lr-dots{gap:10px!important;padding-top:16px!important}body .list-row .lr-dot{width:20px!important;height:20px!important}'
- +'body .list-row .lr-dot::before{font-size:12px!important}}';
+  +'@media (max-width:560px){.list-row{grid-template-columns:50px minmax(0,1fr) auto 22px!important;gap:8px!important;padding:7px 9px 7px 8px!important}'
+ +'.lr-pic{width:50px!important;height:50px!important}.lr-name{font-size:17px!important}.lr-top{gap:8px!important;flex-wrap:wrap;row-gap:0}.lr-lv{font-size:14px!important}'
+ +'.lr-circle{width:40px!important;height:40px!important;font-size:12px!important}.lr-status{gap:6px!important;flex-direction:column;align-items:flex-end}'
+ +'.lr-dots{gap:4px!important;padding-top:11px!important}.lr-dot::before{font-size:9px!important}.lr-dot{width:12px!important;height:12px!important}.lr-mark{width:20px!important;height:20px!important;font-size:11px!important}}';
 function trViewTG(){
   var done=false;
   setInterval(function(){try{
