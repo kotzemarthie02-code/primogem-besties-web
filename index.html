@@ -768,7 +768,7 @@ html[data-theme="dark"] .moreGrid button{background:#1a1f38;box-shadow:0 4px 16p
 </style>
 <style>
 /* Trinity-knoppies altyd op een lyn */
-#tab-trinity #trSeg{display:flex!important;flex-wrap:nowrap!important;gap:4px}
+#tab-trinity #trSeg{width:100%!important;max-width:none!important;box-sizing:border-box;display:flex!important;flex-wrap:nowrap!important;gap:4px}
 #tab-trinity #trSeg button{flex:1 1 0;min-width:0;line-height:1.2;white-space:normal}
 @media (max-width:600px){#tab-trinity #trSeg button{font-size:11px!important;padding:8px 2px!important}}
 </style>
@@ -2566,7 +2566,7 @@ async function trOpen(k){
       }
       if(!s)throw new Error('None of these files were found: '+bad.join(', '));
       TR.c[k]={s:s,base:base}}
-    var o=TR.c[k],bs=o.base;s=o.s.replace(/<head[^>]*>/i,function(m){return m+(bs?'<base href="'+bs+'">':'')+'<style>'+TR_CSS+(k==='tg'?TR_TG_CSS:'')+(k!=='bg'&&k!=='tg'?TR_ZOOM:'')+(k==='tg'?'@media (min-width:900px){html{zoom:1.15}}':'')+'</style><script>('+trGuard.toString()+')()<\/script>'+(k==='cvl'?'<script>window.__CV_LIST=1<\/script><style>#cvEl,#cvRar{pointer-events:auto!important}</style>':'')+(k==='cv'?'<style>#cvEl,#cvRar{pointer-events:auto!important}</style>':'')+(k==='cv'||k==='cvl'?'<script>('+trViewCV.toString()+')()<\/script>':'')+(k==='tg'?'<script>('+trViewTG.toString()+')()<\/script>':'')});
+    var o=TR.c[k],bs=o.base;s=o.s.replace(/<head[^>]*>/i,function(m){return m+(bs?'<base href="'+bs+'">':'')+'<style>'+TR_CSS+(k==='tg'?TR_TG_CSS:'')+(k!=='bg'&&k!=='tg'&&k!=='cvl'?TR_ZOOM:'')+(k==='tg'?'@media (min-width:900px) and (pointer:fine){html{zoom:1.15}}':'')+(k==='cvl'?'@media (min-width:900px) and (pointer:fine){html{zoom:.8}}':'')+'</style><script>('+trGuard.toString()+')()<\/script>'+(k==='cvl'?'<script>window.__CV_LIST=1<\/script><style>#cvEl,#cvRar{pointer-events:auto!important}</style>':'')+(k==='cv'?'<style>#cvEl,#cvRar{pointer-events:auto!important}</style>':'')+(k==='cv'||k==='cvl'?'<script>('+trViewCV.toString()+')()<\/script>':'')+(k==='tg'?'<script>('+trViewTG.toString()+')()<\/script>':'')});
     $('trMsg').textContent='Loading data…';
     var pe='';try{pe=await trPrefetch(k)}catch(e3){pe=String(e3&&e3.message||e3)}
     if(TR.k!==k)return;   /* intussen na 'n ander oortjie gewissel */
