@@ -2464,10 +2464,20 @@ var TR_ZOOM='@media (min-width:900px){html{zoom:.8}}';
 var TR_TG_CSS='#f-owned{display:none!important}#f-rarity,#f-element{pointer-events:auto!important}.main-container{padding-top:6px!important}'
  +'.lr-dots{padding-top:13px!important}.lr-dot{position:relative}.lr-dot::before{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:2px;font-size:10px;font-weight:700;font-style:normal;line-height:1;color:#c9d1e3;letter-spacing:.2px;white-space:nowrap}'
  +'.lr-dot:nth-child(1)::before{content:"C"}.lr-dot:nth-child(2)::before{content:"W"}.lr-dot:nth-child(3)::before{content:"A"}.lr-dot:nth-child(4)::before{content:"T"}.lr-dot:nth-child(5)::before{content:"A"}.lr-dot:nth-child(6)::before{content:"FW"}'
-  +'@media (max-width:560px){.list-row{grid-template-columns:46px minmax(0,1fr) auto 22px!important;gap:8px!important;padding:7px 9px 7px 8px!important}'
- +'.lr-pic{width:46px!important;height:46px!important}.lr-name{font-size:16px!important}.lr-top{gap:8px!important;flex-wrap:wrap;row-gap:0}.lr-lv{font-size:13px!important}'
- +'.lr-circle{width:38px!important;height:38px!important;font-size:12px!important}.lr-status{gap:6px!important;flex-direction:column;align-items:flex-end}'
- +'.lr-dots{gap:4px!important;padding-top:11px!important}.lr-dot::before{font-size:8px!important}.lr-dot{width:11px!important;height:11px!important}.lr-mark{width:20px!important;height:20px!important;font-size:11px!important}}';
+  +'@media (max-width:560px){.list-row{grid-template-columns:54px minmax(0,1fr) auto 22px!important;gap:8px!important;padding:7px 9px 7px 8px!important}'
+ +'.lr-pic{width:54px!important;height:54px!important}.lr-name{font-size:18px!important}.lr-top{gap:8px!important;flex-wrap:wrap;row-gap:0}.lr-lv{font-size:15px!important}'
+ +'.lr-circle{width:42px!important;height:42px!important;font-size:13px!important}.lr-status{gap:6px!important;flex-direction:column;align-items:flex-end}'
+ +'.lr-dots{gap:4px!important;padding-top:11px!important}.lr-dot::before{font-size:10px!important}.lr-dot{width:13px!important;height:13px!important}.lr-mark{width:20px!important;height:20px!important;font-size:11px!important}}';
+/* Net foon en tablet (raakskerm): groter name, status op sy eie lyn */
+TR_TG_CSS+='@media (pointer:coarse){'
+ +'body .list-row{grid-template-columns:68px minmax(0,1fr) 28px!important;gap:10px 12px!important;padding:12px!important}'
+ +'body .list-row .lr-pic{width:68px!important;height:68px!important}body .list-row .lr-name{font-size:21px!important;white-space:normal!important}'
+ +'body .list-row .lr-lv{font-size:17px!important}body .list-row .lr-el{font-size:15px!important}'
+ +'body .list-row>:nth-child(3){grid-column:1/-1!important;grid-row:2!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important}'
+ +'body .list-row>:nth-child(4){grid-column:3!important;grid-row:1!important}'
+ +'body .list-row .lr-circle{width:48px!important;height:48px!important;font-size:15px!important}'
+ +'body .list-row .lr-dots{gap:10px!important;padding-top:16px!important}body .list-row .lr-dot{width:20px!important;height:20px!important}'
+ +'body .list-row .lr-dot::before{font-size:12px!important}}';
 function trViewTG(){
   var done=false;
   setInterval(function(){try{
@@ -2560,7 +2570,7 @@ async function trOpen(k){
       }
       if(!s)throw new Error('None of these files were found: '+bad.join(', '));
       TR.c[k]={s:s,base:base}}
-    var o=TR.c[k],bs=o.base;s=o.s.replace(/<head[^>]*>/i,function(m){return m+(bs?'<base href="'+bs+'">':'')+'<style>'+TR_CSS+(k==='tg'?TR_TG_CSS:'')+(k!=='bg'?TR_ZOOM:'')+'</style><script>('+trGuard.toString()+')()<\/script>'+(k==='cvl'?'<script>window.__CV_LIST=1<\/script><style>#cvEl,#cvRar{pointer-events:auto!important}#cvList .x{display:none}#cvList .card{pointer-events:none}</style>':'')+(k==='cv'?'<style>#cvEl,#cvRar{pointer-events:auto!important}</style>':'')+(k==='cv'||k==='cvl'?'<script>('+trViewCV.toString()+')()<\/script>':'')+(k==='tg'?'<script>('+trViewTG.toString()+')()<\/script>':'')});
+    var o=TR.c[k],bs=o.base;s=o.s.replace(/<head[^>]*>/i,function(m){return m+(bs?'<base href="'+bs+'">':'')+'<style>'+TR_CSS+(k==='tg'?TR_TG_CSS:'')+(k!=='bg'&&k!=='tg'?TR_ZOOM:'')+(k==='tg'?'@media (min-width:900px){html{zoom:1.15}}':'')+'</style><script>('+trGuard.toString()+')()<\/script>'+(k==='cvl'?'<script>window.__CV_LIST=1<\/script><style>#cvEl,#cvRar{pointer-events:auto!important}</style>':'')+(k==='cv'?'<style>#cvEl,#cvRar{pointer-events:auto!important}</style>':'')+(k==='cv'||k==='cvl'?'<script>('+trViewCV.toString()+')()<\/script>':'')+(k==='tg'?'<script>('+trViewTG.toString()+')()<\/script>':'')});
     $('trMsg').textContent='Loading data…';
     var pe='';try{pe=await trPrefetch(k)}catch(e3){pe=String(e3&&e3.message||e3)}
     if(TR.k!==k)return;   /* intussen na 'n ander oortjie gewissel */
@@ -2568,6 +2578,8 @@ async function trOpen(k){
     $('trMsg').textContent=pe?'Note: Firebase returned no data ('+pe+'). Check that the Realtime Database rules allow reading.':'';
   }catch(e){TR.loaded=false;$('trMsg').textContent='Could not load. '+e.message+'. The file must be in the same folder as index.html.'}
 }
+/* karakter in die List gekies: merk die Characters-knoppie */
+function trMarkCV(){TR.k='cv';store.set('pb_tr_k','cv');document.querySelectorAll('#trSeg button').forEach(function(b){b.classList.toggle('active',b.dataset.t==='cv')})}
 function trShow(){if(!TR.loaded)trOpen(TR.k);else document.querySelectorAll('#trSeg button').forEach(function(b){b.classList.toggle('active',b.dataset.t===TR.k)})}
 </script>
 <script>
